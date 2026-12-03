@@ -75,7 +75,7 @@ A diff only says *something* changed. Before you call the change done, hold the 
    **Visual expectations** section; use it as given). Everything else should come out identical.
 2. **Open the head and the diff PNG of every changed shot** (Read tool on `visual/.out/check/report/head/<file>`
    and `.../diff/<file>`; from visual-kit 0.5, `summary.md` names each changed area: "area 1180×40 at
-   18,300"). Check that what changed   is what the spec asks for, in every viewport and theme.
+   18,300"). Check that what changed is what the spec asks for, in every viewport and theme.
 3. **A change in a scene you did not expect** is a regression until you can say why it is right. Fix it, or write
    the reason in the PR.
 4. **An expected scene that did not change** means the change does not show where the spec says it should: a
