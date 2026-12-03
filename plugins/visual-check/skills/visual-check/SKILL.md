@@ -34,6 +34,15 @@ few minutes; the base is cached by merge-base, so the next run on the same base 
 when you changed something global (a token, the shell). Pick the routes you touched **plus** the pages that share
 the component you changed.
 
+**Keep it cheap: it is the slowest step in the pipeline.** CI renders every scene on each push anyway, so a local
+run is for iterating on the screens you changed, not for proving the rest is untouched:
+
+- Always pass `ROUTES` with the scenes you expect to change (the same list as the PR's `visual-expect`, below)
+  plus the ones sharing the component. A full local run of a large repo takes as long as CI.
+- `REPEAT=2` (the determinism check) only when you changed the demo, a scene or `visual/hooks.mjs`, never for an
+  ordinary UI change.
+- Rerun after a fix, not after every edit; and not again after a rebase that did not touch your screens.
+
 Output: `visual/.out/check/report/` with `index.html` (base | head | diff side by side), `summary.md` and
 `summary.json`; the raw shots are in `…/check/base` and `…/check/head`. The same check runs on UI pull requests in
 CI (advisory) and comments the summary.
@@ -54,12 +63,41 @@ CI (advisory) and comments the summary.
    broken or no scene matched), or scenes that failed on the base (they show as *new*, which is expected for UI the
    base does not have yet). A scene that fails on your tree fails the run: fix the scene or the page.
 
+## Check it against what the change was meant to do
+
+A diff only says *something* changed. Before you call the change done, hold the result against the task:
+
+1. **Name the scenes you expect to change before you look**, from the issue or spec (an issue may have a
+   **Visual expectations** section; use it as given). Everything else should come out identical.
+2. **Open the head and the diff PNG of every changed shot** (Read tool on `visual/.out/check/report/head/<file>`
+   and `.../diff/<file>`; `summary.md` names each changed area: "area 1180×40 at 18,300"). Check that what changed
+   is what the spec asks for, in every viewport and theme.
+3. **A change in a scene you did not expect** is a regression until you can say why it is right. Fix it, or write
+   the reason in the PR.
+4. **An expected scene that did not change** means the change does not show where the spec says it should: a
+   missing scene, the wrong state, or the change itself is incomplete.
+
+Put the expected scenes in the PR body as a marker, next to the Visual check section:
+
+```markdown
+<!-- visual-expect: storage-health, storage-health-edit -->
+```
+
+(`none` when the change should not move any screen.) CI's visual check comment then splits its result into
+*changed as expected*, **changed but not expected**, **expected but unchanged** and *not a scene*, for you and for
+the reviewer. It reads the body when the report is posted, so you can add the marker while CI runs.
+
+**Reviewing someone else's UI change:** do not re-render. Read the CI comment (and its artifact when you need the
+images): every "changed but not expected" or "expected but unchanged" item needs a reason in the PR or a fix. A
+UI pull request without a `visual-expect` marker leaves you guessing what was intended; ask for it.
+
 ## The PR section
 
 Every UI pull request gets this, written after you looked:
 
 ```markdown
 ## Visual check
+<!-- visual-expect: triage, triage-filter -->
 `make visual-check ROUTES=/triage` against origin/main: 6 shots compared, 2 changed, 0 new, 0 removed, 4 identical.
 - `triage` desktop/phone: the case cell now shows the title under the id (intended).
 - `triage-filter`: the Proceeding menu lists the AZ first (intended).
@@ -98,5 +136,7 @@ reference (its `Makefile`, `visual/` and `.github/workflows/visual.yml`).
   Chromium, the pixels would differ from everyone else's.
 - **"… was not written by visual-kit":** an output folder holds files the tool did not write, and it refuses to
   use or replace it silently: look, then rerun with `FORCE=1`.
+- **"Not this change: … differ from their committed baseline"** (visual-kit 0.5+): the base branch's committed
+  baselines were already out of date. Not yours to fix in this PR; the weekly refresh moves them.
 - **Two runs on an unchanged tree differ:** that is a bug in the demo or the scene, not in the check. Find the
   volatile part (a relative date, an avatar, an animation, a late-loading font) and fix or mask it.
