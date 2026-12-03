@@ -37,7 +37,8 @@ the component you changed.
 **Keep it cheap: it is the slowest step in the pipeline.** CI renders every scene tagged `check` on each push
 anyway, so a local run is for iterating on the screens you changed, not for proving the rest is untouched. (A scene
 without the `check` tag is never rendered in CI, and `make visual-check` does not select it either: render one you
-touched with `make screenshots-audit AUDIT=<slug>` and look at the shots.)
+touched with `make screenshots-audit AUDIT=<slug>` if it is tagged `audit`, and look at the shots; a scene with
+neither tag is rendered by no target and needs a tag first.)
 
 - Pass `ROUTES` with the scenes you expect to change (the same list as the `visual-expect` marker, below) plus the
   ones sharing the component; leave it out only for a global change (a token, the shell), as above. A full local
@@ -73,16 +74,16 @@ A diff only says *something* changed. Before you call the change done, hold the 
 1. **Name the scenes you expect to change before you look**, from the issue or spec (an issue may have a
    **Visual expectations** section; use it as given). Everything else should come out identical.
 2. **Open the head and the diff PNG of every changed shot** (Read tool on `visual/.out/check/report/head/<file>`
-   and `.../diff/<file>`; from visual-kit 0.5, `summary.md` names each changed area: "area 1180×40 at 18,300"). Check that what changed
-   is what the spec asks for, in every viewport and theme.
+   and `.../diff/<file>`; from visual-kit 0.5, `summary.md` names each changed area: "area 1180×40 at
+   18,300"). Check that what changed   is what the spec asks for, in every viewport and theme.
 3. **A change in a scene you did not expect** is a regression until you can say why it is right. Fix it, or write
    the reason in the PR.
 4. **An expected scene that did not change** means the change does not show where the spec says it should: a
    missing scene, the wrong state, or the change itself is incomplete.
 
-The expected scenes go in a marker, in the issue's **Visual expectations** section or in the PR body next to the
-Visual check section (the PR body wins when both have one; an agent that cannot edit the PR body relies on the
-issue):
+The expected scenes go in a marker, in the **Visual expectations** section of an issue the PR closes (`Closes
+#N`; an issue it only mentions is not read) or in the PR body next to the Visual check section (the PR body wins
+when both have one; an agent that cannot edit the PR body relies on the issue):
 
 ```markdown
 <!-- visual-expect: storage-health, storage-health-edit -->
