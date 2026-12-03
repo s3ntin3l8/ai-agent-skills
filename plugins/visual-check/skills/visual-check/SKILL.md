@@ -34,11 +34,14 @@ few minutes; the base is cached by merge-base, so the next run on the same base 
 when you changed something global (a token, the shell). Pick the routes you touched **plus** the pages that share
 the component you changed.
 
-**Keep it cheap: it is the slowest step in the pipeline.** CI renders every scene on each push anyway, so a local
-run is for iterating on the screens you changed, not for proving the rest is untouched:
+**Keep it cheap: it is the slowest step in the pipeline.** CI renders every scene tagged `check` on each push
+anyway, so a local run is for iterating on the screens you changed, not for proving the rest is untouched. (A scene
+without the `check` tag is never rendered in CI, and `make visual-check` does not select it either: render one you
+touched with `make screenshots-audit AUDIT=<slug>` and look at the shots.)
 
-- Always pass `ROUTES` with the scenes you expect to change (the same list as the PR's `visual-expect`, below)
-  plus the ones sharing the component. A full local run of a large repo takes as long as CI.
+- Pass `ROUTES` with the scenes you expect to change (the same list as the `visual-expect` marker, below) plus the
+  ones sharing the component; leave it out only for a global change (a token, the shell), as above. A full local
+  run of a large repo takes as long as CI.
 - `REPEAT=2` (the determinism check) only when you changed the demo, a scene or `visual/hooks.mjs`, never for an
   ordinary UI change.
 - Rerun after a fix, not after every edit; and not again after a rebase that did not touch your screens.
@@ -70,26 +73,31 @@ A diff only says *something* changed. Before you call the change done, hold the 
 1. **Name the scenes you expect to change before you look**, from the issue or spec (an issue may have a
    **Visual expectations** section; use it as given). Everything else should come out identical.
 2. **Open the head and the diff PNG of every changed shot** (Read tool on `visual/.out/check/report/head/<file>`
-   and `.../diff/<file>`; `summary.md` names each changed area: "area 1180×40 at 18,300"). Check that what changed
+   and `.../diff/<file>`; from visual-kit 0.5, `summary.md` names each changed area: "area 1180×40 at 18,300"). Check that what changed
    is what the spec asks for, in every viewport and theme.
 3. **A change in a scene you did not expect** is a regression until you can say why it is right. Fix it, or write
    the reason in the PR.
 4. **An expected scene that did not change** means the change does not show where the spec says it should: a
    missing scene, the wrong state, or the change itself is incomplete.
 
-Put the expected scenes in the PR body as a marker, next to the Visual check section:
+The expected scenes go in a marker, in the issue's **Visual expectations** section or in the PR body next to the
+Visual check section (the PR body wins when both have one; an agent that cannot edit the PR body relies on the
+issue):
 
 ```markdown
 <!-- visual-expect: storage-health, storage-health-edit -->
 ```
 
-(`none` when the change should not move any screen.) CI's visual check comment then splits its result into
-*changed as expected*, **changed but not expected**, **expected but unchanged** and *not a scene*, for you and for
-the reviewer. It reads the body when the report is posted, so you can add the marker while CI runs.
+(`none` when the change should not move any screen.) The shared visual check (`s3ntin3l8/.github`'s
+`visual-check.yml`) then splits its comment into *Changed as expected*, **Changed, not expected**, **Expected, but
+unchanged** and **Expected, but not rendered** (a name that is no scene in this check), for you and for the
+reviewer. It reads the marker when the report is posted, so you can add it while CI runs.
 
-**Reviewing someone else's UI change:** do not re-render. Read the CI comment (and its artifact when you need the
-images): every "changed but not expected" or "expected but unchanged" item needs a reason in the PR or a fix. A
-UI pull request without a `visual-expect` marker leaves you guessing what was intended; ask for it.
+**Reviewing someone else's UI change:** do not re-render. Read the CI comment (and the run's `visual-check-report`
+artifact when you need the images): every **Changed, not expected** or **Expected, but unchanged** item needs a
+reason in the PR or a fix. No comment at all (a fork PR, which the check never comments on, or a run that produced
+no report) is not a pass: open the run's artifact, or its log when there is none. A UI change with no
+`visual-expect` marker in the PR or its issue leaves you guessing what was intended; ask for it.
 
 ## The PR section
 
