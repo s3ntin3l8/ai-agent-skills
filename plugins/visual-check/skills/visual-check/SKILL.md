@@ -148,5 +148,8 @@ reference (its `Makefile`, `visual/` and `.github/workflows/visual.yml`).
   Chromium, the pixels would differ from everyone else's.
 - **"… was not written by visual-kit":** an output folder holds files the tool did not write, and it refuses to
   use or replace it silently: look, then rerun with `FORCE=1`.
+- **"Not this change: … differ from their committed baseline"**: the repo still commits baselines
+  (`visual/baselines/`), and the base branch's were already out of date. Not yours to fix in this PR; the fix is to
+  drop the baselines, as above.
 - **Two runs on an unchanged tree differ:** that is a bug in the demo or the scene, not in the check. Find the
   volatile part (a relative date, an avatar, an animation, a late-loading font) and fix or mask it.
