@@ -133,7 +133,10 @@ Do not improvise a capture script. Follow visual-kit's `CONTRACT.md`
 (https://github.com/s3ntin3l8/visual-kit/blob/main/CONTRACT.md): a demo that prints `DEMO_READY` and takes
 `DEMO_NOW` (the demo contract is also in the `audit` skill's `references/demo.md`), `visual/Dockerfile` (one
 `FROM ghcr.io/s3ntin3l8/visual-kit:<version>` line), `visual/scenes.json`, four make targets, the `.gitignore`
-entries, and a rule in the repo's agent file that UI changes run `make visual-check`. For CI, a caller workflow
+entries, and a rule in the repo's agent file that UI changes run `make visual-check`. Do not commit baselines
+(`visual/baselines/`, `"baseline": true` scenes, a `visual-baseline` target): the merge base decides every
+verdict, the drift check on the default branch catches what lands without a check, and the CI comment and its
+published report show the images. For CI, a caller workflow
 (`.github/workflows/visual.yml`) uses `s3ntin3l8/.github/.github/workflows/visual-check.yml@main` with
 `permissions: contents: read, pull-requests: write` and the repo's `python-version` / `node-version`, plus a
 `.github/visual-setup.sh` that installs what the demo needs. Copy a repo that already has it: `sanctuary` is the
@@ -145,7 +148,5 @@ reference (its `Makefile`, `visual/` and `.github/workflows/visual.yml`).
   Chromium, the pixels would differ from everyone else's.
 - **"… was not written by visual-kit":** an output folder holds files the tool did not write, and it refuses to
   use or replace it silently: look, then rerun with `FORCE=1`.
-- **"Not this change: … differ from their committed baseline"** (visual-kit 0.5+): the base branch's committed
-  baselines were already out of date. Not yours to fix in this PR; the weekly refresh moves them.
 - **Two runs on an unchanged tree differ:** that is a bug in the demo or the scene, not in the check. Find the
   volatile part (a relative date, an avatar, an animation, a late-loading font) and fix or mask it.
